@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 PetQuest</title>
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-hand {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        @keyframes bounce-short {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .animate-bounce-short {
+            animation: bounce-short 0.5s ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-100 to-purple-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-3xl shadow-xl w-full max-w-lg overflow-hidden border-4 border-indigo-200">
+        <!-- Header -->
+        <header class="bg-indigo-500 p-4 text-center">
+            <h1 class="text-3xl font-bold text-white tracking-wider">🎮 PetQuest</h1>
+        </header>
+
+        <!-- Main Content -->
+        <main class="p-8 flex flex-col items-center">
+
+            <!-- Pet 3D Viewer -->
+            <div
+                class="relative group cursor-pointer transition-transform duration-200 mb-8 w-full flex justify-center">
+                <div id="canvas-container"
+                    class="w-full h-80 rounded-2xl overflow-hidden shadow-inner bg-indigo-50 border-2 border-indigo-100">
+                    <!-- Three.js Canvas will be injected here -->
+                </div>
+                <div
+                    class="absolute -bottom-2 right-10 bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full text-sm font-bold shadow-sm z-10">
+                    {{.Name}}
+                </div>
+            </div>
+
+            <div id="game-hint" class="text-xs text-indigo-400 mb-6 hidden animate-bounce">
+                👆 Cliquez sur le sol pour lancer la balle !
+            </div>
+
+            <!-- Three.js Viewer Script -->
+            <script type="module" src="/static/js/pet_viewer.js"></script>
+            <script>
+                document.body.addEventListener('htmx:afterRequest', (evt) => {
+                    if (evt.detail.requestConfig.path.includes('play')) {
+                        document.getElementById('game-hint').classList.remove('hidden');
+                    } else {
+                        document.getElementById('game-hint').classList.add('hidden');
+                    }
+                });
+            </script>
+
+            <!-- Stats -->
+            {{template "pet_stats" .}}
+
+            <!-- Actions -->
+            <div class="grid grid-cols-3 gap-4 w-full max-w-md">
+                <button hx-post="/pet/feed" hx-target="#pet-stats" hx-swap="outerHTML"
+                    class="flex flex-col items-center justify-center bg-green-100 hover:bg-green-200 text-green-700 py-4 rounded-xl transition-colors border-2 border-green-200 group">
+                    <span class="text-2xl mb-1 group-hover:scale-125 transition-transform">🍖</span>
+                    <span class="font-bold">Nourrir</span>
+                </button>
+
+                <button hx-post="/pet/play" hx-target="#pet-stats" hx-swap="outerHTML"
+                    class="flex flex-col items-center justify-center bg-yellow-100 hover:bg-yellow-200 text-yellow-700 py-4 rounded-xl transition-colors border-2 border-yellow-200 group">
+                    <span class="text-2xl mb-1 group-hover:scale-125 transition-transform">🎾</span>
+                    <span class="font-bold">Jouer</span>
+                </button>
+
+                <button hx-post="/pet/sleep" hx-target="#pet-stats" hx-swap="outerHTML"
+                    class="flex flex-col items-center justify-center bg-blue-100 hover:bg-blue-200 text-blue-700 py-4 rounded-xl transition-colors border-2 border-blue-200 group">
+                    <span class="text-2xl mb-1 group-hover:scale-125 transition-transform">😴</span>
+                    <span class="font-bold">Dormir</span>
+                </button>
+            </div>
+
+            <!-- Message Area -->
+            <!-- Initial state uses the same structure as partial but without OOB attribute for first render -->
+            <div id="pet-message"
+                class="mt-6 p-4 bg-white rounded-xl shadow-sm border border-gray-100 text-center w-full max-w-md">
+                <p class="text-xl text-indigo-600 font-medium font-hand">
+                    "{{.Message}}"
+                </p>
+            </div>
+
+        </main>
+
+        <footer class="bg-gray-50 p-3 text-center text-xs text-gray-400">
+            Sprint 1 • Go + HTMX + Tailwind
+        </footer>
+    </div>
+
+</body>
+
+</html>

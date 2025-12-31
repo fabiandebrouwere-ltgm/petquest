@@ -1,0 +1,20 @@
+# Binaries
+/bin/
+/dist/
+main
+petquest
+
+# OS specific
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Go
+tmp/
+go.work
